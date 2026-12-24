@@ -5,7 +5,6 @@
 
 <h1>
    <p align="center">
-     <a href="https://azure.github.io/kubelogin/"><img src="https://github.com/dariogriffo/kubelogin-debian/blob/main/kubelogin-logo.svg" alt="kubelogin Logo" width="128" style="margin-right: 20px"></a>
      <a href="https://www.debian.org/"><img src="https://github.com/dariogriffo/kubelogin-debian/blob/main/debian-logo.png" alt="Debian Logo" width="104" style="margin-left: 20px"></a>
      <br>kubelogin for Debian
    </p>

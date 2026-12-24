@@ -1,0 +1,105 @@
+name: Build kubelogin for Debian
+
+on:
+  workflow_dispatch:
+    inputs:
+      kubelogin_version:
+        description: The version of kubelogin to build (without the "v" prefix).
+        type: string
+        required: true
+      build_version:
+        description: The build version.
+        type: string
+        required: true
+      architecture:
+        description: Architecture to build (amd64, arm64, armhf, or 'all' for all architectures)
+        type: choice
+        default: 'all'
+        options:
+          - 'all'
+          - 'amd64'
+          - 'arm64'
+          - 'armhf'
+
+permissions:
+  contents: write
+
+# One build at a time in this repo: a manual dispatch and an automatic one
+# (check-upstream.yml, or upstream_watch.py on the mirror) queue instead of
+# racing each other for the same release tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build-kubelogin:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kubelogin-debian
+        uses: actions/checkout@v4
+
+      - name: Validate upstream license permits paid distribution
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./validate_license.sh ${{ inputs.kubelogin_version }}
+
+      - name: Build kubelogin
+        run: ./build.sh ${{ inputs.kubelogin_version }} ${{ inputs.build_version }} ${{ inputs.architecture }}
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact
+          path: kubelogin_*.deb
+
+  build-src:
+    name: Build Source Packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kubelogin-debian
+        uses: actions/checkout@v4
+
+      - name: Install dpkg-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dpkg-dev devscripts wget ca-certificates
+
+      - name: Build source packages
+        run: ./build_src.sh ${{ inputs.kubelogin_version }} ${{ inputs.build_version }}
+
+      - name: Upload Source Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-artifact
+          path: |
+            kubelogin_*.dsc
+            kubelogin_*.orig.tar.gz
+            kubelogin_*.debian.tar.xz
+
+  release-kubelogin:
+    name: Release kubelogin for Debian
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: [build-kubelogin, build-src]
+    steps:
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: artifact
+
+      - name: Download Source Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: source-artifact
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          files: |
+            kubelogin_*.deb
+            kubelogin_*.dsc
+            kubelogin_*.orig.tar.gz
+            kubelogin_*.debian.tar.xz
+          name: ${{ inputs.kubelogin_version }}+${{ inputs.build_version }}
+          tag_name: ${{ inputs.kubelogin_version }}+${{ inputs.build_version }}
+          fail_on_unmatched_files: true

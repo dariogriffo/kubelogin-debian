@@ -1,0 +1,27 @@
+kubelogin (FULL_VERSION) stable; urgency=low
+
+  ## v0.2.23 (2026-12-18)
+
+  - convert-kubeconfig warns when one --pop-claims value is written to
+    several users.
+    ([#839](https://github.com/Azure/kubelogin/pull/839))
+  - golang.org/x/net updated to v0.62.0 and spf13/cobra to 1.10.2.
+    ([#831](https://github.com/Azure/kubelogin/pull/831))
+    ([#827](https://github.com/Azure/kubelogin/pull/827))
+  - The PoP cache storage test uses a private temporary directory.
+    ([#841](https://github.com/Azure/kubelogin/pull/841))
+
+  ## v0.2.22 (2026-10-24)
+
+  - New `--outfile` flag for convert-kubeconfig.
+    ([#823](https://github.com/Azure/kubelogin/pull/823))
+  - Built with Go 1.26.10 for CVE-2026-111943.
+    ([#824](https://github.com/Azure/kubelogin/pull/824))
+
+  ## v0.2.21 (2026-10-09)
+
+  - Built with Go 1.26.6 to fix standard library CVEs.
+    ([#819](https://github.com/Azure/kubelogin/pull/819))
+
+  Older entries have been trimmed. The complete upstream changelog lives at
+  https://github.com/Azure/kubelogin/blob/main/CHANGELOG.md

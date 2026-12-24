@@ -1,0 +1,24 @@
+Source: kubelogin
+Section: admin
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Homepage: https://azure.github.io/kubelogin/
+Package: kubelogin
+Version: KUBELOGIN_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Depends: ca-certificates
+Suggests: kubectl, azure-cli
+Description: Kubernetes credential plugin for Microsoft Entra ID (Azure AD)
+ kubelogin is a client-go credential (exec) plugin from Microsoft that
+ implements Microsoft Entra ID (Azure AD) authentication for Kubernetes,
+ mainly Azure Kubernetes Service (AKS) clusters. kubectl runs
+ "kubelogin get-token" to obtain tokens through device code, interactive
+ browser, service principal (secret or certificate), managed identity,
+ workload identity, Azure CLI or Azure Developer CLI login, and
+ "kubelogin convert-kubeconfig" rewrites a kubeconfig to use the plugin.
+ .
+ kubelogin is run by kubectl (or any other client-go program), which is
+ only suggested: Debian 13 and newer ship it as the kubectl package. The
+ azurecli login mode also needs the Azure CLI (az). This is
+ Azure/kubelogin, not int128/kubelogin (kubectl oidc-login). Bash, zsh
+ and fish completions are included.
